@@ -1,8 +1,16 @@
 import { useState, useEffect } from "react";
 
+
+
+type  todoInterface = {
+    text: string;
+    completed: boolean;
+  }
+
 function App() {
+ 
   const [inputValue, setInputValue] = useState<string>("");
-  const [todo, setTodo] = useState<string[]>([]);
+  const [todo, setTodo] = useState<todoInterface[]>([]);
 
   useEffect(() => {
     const storedTodos = localStorage.getItem("todos");
@@ -11,7 +19,6 @@ function App() {
     }
   }, []);
 
-  
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todo));
   }, [todo]);
@@ -19,8 +26,13 @@ function App() {
   const handleAddBtn = () => {
     const newTodo = inputValue.trim();
     if (!newTodo) return;
+
+    const newTodoInterface: todoInterface = {
+      text: newTodo,
+      completed: false,
+    };
     setTodo((prev) => {
-      return [...prev, newTodo];
+      return [...prev, newTodoInterface];
     });
 
     setInputValue("");
@@ -30,6 +42,14 @@ function App() {
     setTodo((prev) => {
       return prev.filter((_, i) => i !== index);
     });
+  };
+
+  const handleReadBtn = (index: number) => {
+    setTodo((prev) =>
+      prev.map((todo, i) =>
+        i === index ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
   };
 
   return (
@@ -68,7 +88,19 @@ function App() {
                     key={index}
                     className="flex gap-10 justify-between items-center bg-gray-50 p-3 rounded-md border border-gray-200"
                   >
-                    <span className="text-gray-800">{item}</span>
+                    <span
+                      className={`text-gray-800 ${
+                        item.completed ? "line-through text-gray-400" : ""
+                      }`}
+                    >
+                      {item.text}
+                    </span>
+                    <button
+                      onClick={() => handleReadBtn(index)}
+                      className="bg-green-200 p-2 border-none active:bg-green-300 hover:bg-green-400 rounded-md "
+                    >
+                      mark as read
+                    </button>
                     <button
                       onClick={() => handleRemove(index)}
                       className="cursor-pointer"
